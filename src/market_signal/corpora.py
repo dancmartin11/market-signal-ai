@@ -23,12 +23,12 @@ from pathlib import Path
 # Import libraries for data manipulation
 import pandas as pd
 
+# Constants for the corpora
 DEFAULT_RAW_DIR = Path('data') / 'raw'
 STOCKEMOTIONS_SPLITS = ('train', 'val', 'test')
 COMMUNITY_LABELS = ('bearish', 'bullish')
 NEWS_LABELS = ('negative', 'neutral', 'positive')
-# Tone toward a company is not the same thing as an investment stance. This mapping is an approximation
-# used only to score community-trained models on news, and every result that uses it says so (D004).
+# Tone toward a company is not the same thing as an investment stance. This mapping is an approximation used only to score community-trained models on news, and every result that uses it says so (D004).
 NEWS_TO_COMMUNITY = {'negative': 'bearish', 'positive': 'bullish'}
 
 
@@ -62,26 +62,26 @@ SOURCE_FILES = (
         corpus = 'stockemotions',
         name = 'train_stockemo.csv',
         url = f'https://raw.githubusercontent.com/adlnlp/stockemotions/{STOCKEMOTIONS_COMMIT}/tweet/train_stockemo.csv',
-        sha256 = '5693fe2c6c9709aa6be6997c8d4ca4ecc6666a448f3310950e8ab484686a5846',
+        sha256 = '5693fe2c6c9709aa6be6997c8d4ca4ecc6666a448f3310950e8ab484686a5846'
         ),
     SourceFile(
         corpus = 'stockemotions',
         name = 'val_stockemo.csv',
         url = f'https://raw.githubusercontent.com/adlnlp/stockemotions/{STOCKEMOTIONS_COMMIT}/tweet/val_stockemo.csv',
-        sha256 = '64ee7c3d4bf8e7b9f33b61a935019ccb84c801bbcccf3784e1088ac8751a9280',
+        sha256 = '64ee7c3d4bf8e7b9f33b61a935019ccb84c801bbcccf3784e1088ac8751a9280'
         ),
     SourceFile(
         corpus = 'stockemotions',
         name = 'test_stockemo.csv',
         url = f'https://raw.githubusercontent.com/adlnlp/stockemotions/{STOCKEMOTIONS_COMMIT}/tweet/test_stockemo.csv',
-        sha256 = '5912b88db80b4d668ab938d8b08996b0a4cf1c4bf01bd8935770243ff2de5a9f',
+        sha256 = '5912b88db80b4d668ab938d8b08996b0a4cf1c4bf01bd8935770243ff2de5a9f'
         ),
     SourceFile(
         corpus = 'sentfin',
         name = 'SEntFiN.csv',
         url = f'https://raw.githubusercontent.com/pyRis/SEntFiN/{SENTFIN_COMMIT}/SEntFiN.csv',
-        sha256 = '570af7ba58f724f3fcc414dd5ba80da5b1a3b342134d76c6ebdf53a32c54a92f',
-        ),
+        sha256 = '570af7ba58f724f3fcc414dd5ba80da5b1a3b342134d76c6ebdf53a32c54a92f'
+        )
     )
 
 
@@ -169,6 +169,7 @@ def load_stockemotions(raw_dir: Path = DEFAULT_RAW_DIR) -> pd.DataFrame:
         DataFrame with columns id, date, ticker, text, label, emotion, split and duplicate_key.
         text is the message as posted (the authors' 'original' column), label is bullish or bearish.
     """
+    # Load each split and add a split column, then concatenate them into one DataFrame
     frames = []
     for split in STOCKEMOTIONS_SPLITS:
         source = next(s for s in SOURCE_FILES if s.name == f'{split}_stockemo.csv')
@@ -269,6 +270,7 @@ def build_news_transfer_set(sentfin: pd.DataFrame) -> pd.DataFrame:
     Returns:
         DataFrame with columns headline_id, text, entity, news_label and label (bullish or bearish).
     """
+    # Keep only single-entity headlines with a label that maps to bullish or bearish
     single = sentfin[(sentfin['entities_in_headline'] == 1) & sentfin['label'].isin(NEWS_TO_COMMUNITY)]
     single = single.drop_duplicates(subset = 'text').rename(columns = {'label': 'news_label'})
     single['label'] = single['news_label'].map(NEWS_TO_COMMUNITY)

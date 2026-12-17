@@ -1,8 +1,8 @@
 """
-One chart style and one colour per label and model, shared by the notebooks and the presentation.
+Chart style and colour per label and model, shared by the notebooks.
 """
 
-# Import libraries for plotting
+# Import libraries
 import matplotlib.pyplot as plt
 
 TEXT_PRIMARY = '#191919'
@@ -42,5 +42,5 @@ def apply_style() -> None:
         'grid.color': '#e6e6e6',
         'grid.linewidth': 0.8,
         'axes.axisbelow': True,
-        'font.size': 10,
+        'font.size': 10
         })
