@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "market-signal"
+version = "0.1.0"
+description = "Financial NLP and quantitative research framework comparing community and media sentiment for asset forecasting and allocation."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+
+# Runtime dependencies are added with the batch that first needs them
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.10",
+]
+
+[project.optional-dependencies]
+
+dev = [
+    "pytest>=8",
+]
+
+notebook = [
+    "ipykernel>=6",
+    "matplotlib>=3.8",
+    "nbconvert>=7",
+]
+
+# Install PyTorch with CUDA first (see README); this extra then adds the rest of the deep learning stack
+deep = [
+    "torch>=2.4",
+    "transformers>=4.46",
+    "accelerate>=1.0",
+    "emoji>=2.12",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# Keyword arguments are written with spaces around '=' (D003), so the PEP 8 checks for that are off
+ignore = ["E251", "E252"]
