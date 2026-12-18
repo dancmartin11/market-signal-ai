@@ -11,16 +11,16 @@ python -m pip install -e ".[app]"
 streamlit run streamlit_app.py
 ```
 
-Streamlit opens `http://localhost:8501` in the browser. The pages are listed in the left sidebar, under Results and Demo. The results pages work as soon as `python -m market_signal.evaluation` has written `results/summary/`. The live demo adds each model as it becomes available, and lists the ones that are missing.
+Streamlit opens `http://localhost:8501` in the browser. The pages are listed in the left sidebar, under Evaluation and Live models. The evaluation pages work as soon as `python -m market_signal.evaluation` has written `results/summary/`. The live demo adds each model as it becomes available, and lists the ones that are missing.
 
-## What each page shows
+## Pages and the files they read
 
 | Page | Content | Reads |
 | --- | --- | --- |
-| Overview | The question, the two corpora with their sizes, and headline macro F1: best model on investor posts, best on news, and the majority-class floor | `results/summary/summary.csv`, `data/processed/*.csv` (counts only) |
-| Model comparison | Macro F1 with 95% bootstrap intervals on the community test and the news transfer test, and each model's paired difference from TF-IDF | `summary.csv`, `paired_differences.csv` |
-| Where models fail | The drop from investor posts to news, TSLA against all other tickers, and scores on hard kinds of message (negation, naming the other camp, questions, short messages) | `transfer_gap.csv`, `ticker_slices.csv`, community test text (scored, never shown) |
-| Try it live | Two tinted panels side by side: the crowd (an investor post, blue) and the press (a news headline, amber), each with four written examples and an Analyze button. Clicking an example reads it at once; typed text is read when Analyze is pressed, so the cards do not jump while typing. Each panel says whether the models agree, and each model card gives its test macro F1 on that kind of text, so a confident call can be read against how well the model did there. Below, which words moved the TF-IDF model and what the transformers actually read once emoji are written as words | Models below |
+| Summary | The question, the two corpora with their sizes, and headline macro F1: best model on investor posts, best on news, and the majority-class floor | `results/summary/summary.csv`, `data/processed/*.csv` (counts only) |
+| Scores and intervals | Macro F1 with 95% bootstrap intervals on the community test and the news transfer test, and each model's paired difference from TF-IDF | `summary.csv`, `paired_differences.csv` |
+| Hard cases | The drop from investor posts to news, TSLA against all other tickers, and scores on hard kinds of message (negation, naming the other camp, questions, short messages) | `transfer_gap.csv`, `ticker_slices.csv`, community test text (scored, never shown) |
+| Classify a message | Two tinted panels side by side, traders (an investor post, blue) and journalists (a news headline, amber), each with four written examples and an Analyze button. Clicking an example reads it at once; typed text is read when Analyze is pressed, so the cards do not jump while typing. Each panel says whether the models agree, and each model card gives its test macro F1 on that kind of text, so a confident call can be read against how well the model did there. Below, which words moved the TF-IDF model and what the transformers actually read once emoji are written as words | Models below |
 
 ## Design
 
@@ -39,7 +39,7 @@ The associations come from [Smashing Magazine, The Psychology Of Color In UX](ht
 
 The theme lives in `.streamlit/config.toml`; `PALETTE` in `streamlit_app.py` repeats it for the Altair charts, and a few lines of CSS give the cards a white background and a soft shadow. The logo and tab icon are SVG files in `assets/`.
 
-## Models in the live demo
+## Which models load, and from where
 
 | Model | Loaded from | Available after |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ The theme lives in `.streamlit/config.toml`; `PALETTE` in `streamlit_app.py` rep
 | FinBERT, fine-tuned | `models/finbert` | `python -m market_signal.transformer --checkpoint ProsusAI/finbert --name finbert` |
 | FinBERT, no training | `ProsusAI/finbert` from the Hugging Face cache | the zero-shot run, which downloads it |
 
-The BiLSTM is on the results pages but not in the live demo, because its training run does not save the weights. Models run on the GPU when one is available and on the CPU otherwise.
+The BiLSTM is on the evaluation pages but not in the live demo, because its training run does not save the weights. Models run on the GPU when one is available and on the CPU otherwise.
 
 ## Data handling
 

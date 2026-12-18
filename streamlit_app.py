@@ -70,11 +70,11 @@ NEWS_EXAMPLES = [
 # One side of the live comparison: what each panel shows and which test set its scores come from
 SIDES = {
     'post': {
-        'eyebrow': 'Investor post', 'title': 'The crowd', 'subtitle': 'Short, informal, emoji and slang; the label is the author\'s own stance.',
+        'eyebrow': 'Investor post', 'title': 'Traders, in their own words', 'subtitle': 'Short, informal, emoji and slang; the label is the author\'s own stance.',
         'set': 'Community test', 'examples': POST_EXAMPLES, 'placeholder': '$TICKER your take...', 'accent': PALETTE['blue'],
         },
     'news': {
-        'eyebrow': 'News headline', 'title': 'The press', 'subtitle': 'Edited and factual; the sentiment sits in the event itself.',
+        'eyebrow': 'News headline', 'title': 'Journalists, edited and on the record', 'subtitle': 'Edited and factual; the sentiment sits in the event itself.',
         'set': 'News transfer test', 'examples': NEWS_EXAMPLES, 'placeholder': 'A headline from the financial press...',
         'accent': PALETTE['amber'],
         },
@@ -225,7 +225,13 @@ def overview_page() -> None:
     summary = tables['summary']
     tfidf = MODELS['baselines/tfidf_logreg']
     best_posts, best_news = best_row(summary, 'Community test'), best_row(summary, 'News transfer test')
-    page_header('First release', 'Reading investor sentiment', 'Can a model tell whether an investor is bullish or bearish, in their own posts and in the news?')
+    news_lead = best_news['macro_f1'] - score_of(summary, tfidf, 'News transfer test')
+    page_header(
+        f"Version 0.1 · {summary['model'].nunique()} models · {sizes.get('test', 0):,} posts · {sizes['news']:,} headlines",
+        'Pretraining decides who can read the news',
+        'On Stocktwits posts the trained models finish within about three points of each other. '
+        f'On headlines none of them had seen, {best_news["model"]} pulls {news_lead * 100:.0f} points ahead of TF-IDF.'
+        )
 
     columns = st.columns(4)
     columns[0].metric(
@@ -252,7 +258,7 @@ def overview_page() -> None:
 
     left, right = st.columns([3, 2], gap = 'medium')
     with left.container(border = True, key = 'card-findings', height = 'stretch'):
-        st.subheader('What the first release found')
+        st.subheader('Close on posts, far apart on news')
         st.markdown(
             f"- **On investor posts, the models are close.** {best_posts['model']} leads TF-IDF by about two points, "
             'but the interval of the difference includes zero.\n'
@@ -263,7 +269,7 @@ def overview_page() -> None:
             '- **Emoji matter.** Keeping them was worth almost four points for the baseline.'
             )
     with right.container(border = True, key = 'card-data', height = 'stretch'):
-        st.subheader('Data')
+        st.subheader('StockEmotions to train, SEntFiN to test on news')
         st.markdown(
             f"**StockEmotions** · Stocktwits, 2020  \n{sizes.get('train', 0):,} training · {sizes.get('val', 0):,} validation · "
             f"{sizes.get('test', 0):,} test messages, {sizes['tickers']} tickers, labelled by their authors.\n\n"
@@ -277,7 +283,7 @@ def comparison_page() -> None:
     tables = load_summary()
     summary = tables['summary']
     models = list(summary['model'].unique())
-    page_header('Results', 'Model comparison', 'Macro F1 with a 95% bootstrap interval. Every model is scored on the same messages.')
+    page_header('Macro F1 · 95% bootstrap intervals', 'On posts the intervals overlap; on news they split apart', 'Every model is scored on the same messages. Hover a point for its interval.')
 
     with st.container(border = True, key = 'card-comparison'):
         chosen = st.segmented_control('Test set', list(SET_COLORS), default = list(SET_COLORS), selection_mode = 'multi', label_visibility = 'collapsed')
@@ -302,7 +308,7 @@ def comparison_page() -> None:
         labels = base.mark_text(align = 'left', dx = 10, fontSize = 11, color = PALETTE['muted']).encode(x = alt.X('ci_high:Q', scale = f1_scale), text = alt.Text('macro_f1:Q', format = '.3f'))
         st.altair_chart(style_chart(whiskers + points + labels, 64 * len(models)), width = 'stretch')
 
-    st.subheader('Against the TF-IDF baseline')
+    st.subheader('How far each model sits from TF-IDF')
     st.caption('Each model minus TF-IDF on the same resampled messages. An interval that excludes zero means the gap does not depend on which messages happened to be drawn.')
     paired = tables['paired'][tables['paired']['model'] != MODELS['baselines/majority']].copy()
     paired['separates'] = (paired['ci_low'] > 0) | (paired['ci_high'] < 0)
@@ -324,10 +330,16 @@ def comparison_page() -> None:
 
 def failure_page() -> None:
     tables = load_summary()
-    page_header('Error analysis', 'Where models fail', 'How each model holds up on news, on TSLA and on kinds of message that are hard to read.')
+    gap_table = tables['gap']
+    tfidf_change = gap_table.loc[MODELS['baselines/tfidf_logreg'], 'News transfer test'] - gap_table.loc[MODELS['baselines/tfidf_logreg'], 'Community test']
+    page_header(
+        'Headlines · TSLA · mockery, negation and questions',
+        'Slang-trained models stumble on formal news',
+        f'TF-IDF loses {abs(tfidf_change) * 100:.0f} points when it moves from posts to headlines. Below, the same models on TSLA and on posts that are hard to read.'
+        )
 
     with st.container(border = True, key = 'card-transfer'):
-        st.subheader('From investor posts to news')
+        st.subheader('TF-IDF and the BiLSTM drop on headlines; the transformers climb')
         st.caption('No model trained on news. Headlines have no emoji, no cashtags and formal wording.')
         gap = tables['gap'].drop(index = MODELS['baselines/majority'], errors = 'ignore')
         long = gap.reset_index().melt(id_vars = 'model', value_vars = list(SET_COLORS), var_name = 'set', value_name = 'macro_f1')
@@ -343,7 +355,7 @@ def failure_page() -> None:
 
     left, right = st.columns(2, gap = 'medium')
     with left.container(border = True, key = 'card-tickers', height = 'stretch'):
-        st.subheader('TSLA and the other stocks')
+        st.subheader("FinBERT's edge comes from TSLA")
         st.caption('TSLA is 43% of the corpus. A model that only learned its mood would score well there and nowhere else.')
         tickers = tables['tickers'].drop(index = MODELS['baselines/majority'], errors = 'ignore').reset_index()
         st.dataframe(
@@ -357,7 +369,7 @@ def failure_page() -> None:
                 },
             )
     with right.container(border = True, key = 'card-slices', height = 'stretch'):
-        st.subheader('Hard kinds of message')
+        st.subheader('Mockery, negation, questions and very short posts')
         st.caption('Macro F1 on the community test. A message can fall in several rows; small rows are noisy.')
         slices = load_text_slices()
         score_columns = [column for column in slices.columns if column != 'n']
@@ -453,7 +465,7 @@ def show_readings(side: str, text: str, predictors: list, summary: pd.DataFrame)
         from market_signal.preprocess import emoji_to_words
 
         with st.container(border = True, key = f'card-reads-{side}'):
-            st.markdown('**What the transformers read**')
+            st.markdown('**The text as the transformers see it**')
             st.code(emoji_to_words(text), language = None, wrap_lines = True)
             st.caption("Emoji are written out as words, since they are unknown to the models' vocabularies (D005).")
 
@@ -490,8 +502,8 @@ def live_panel(side: str, predictors: list, summary: pd.DataFrame) -> None:
 
 def live_page() -> None:
     page_header(
-        'Live demo', 'Try it live',
-        'Put an investor post next to a news headline and every trained model reads both. Nothing you type is stored.'
+        'Runs on this machine · nothing you type is stored', 'Put a post and a headline side by side',
+        'Every trained model reads both. Each card shows how well that model scored on this kind of text in testing.'
         )
     status = available_live_models(MODELS_DIR, RESULTS_DIR)
     missing = [name for name, found in status.items() if not found]
@@ -519,12 +531,12 @@ if not (SUMMARY_DIR / 'summary.csv').is_file():
 
 navigation = st.navigation(
     {
-        'Results': [
-            st.Page(overview_page, title = 'Overview', icon = ':material/space_dashboard:', url_path = 'overview', default = True),
-            st.Page(comparison_page, title = 'Model comparison', icon = ':material/leaderboard:', url_path = 'comparison'),
-            st.Page(failure_page, title = 'Where models fail', icon = ':material/troubleshoot:', url_path = 'failures'),
+        'Evaluation': [
+            st.Page(overview_page, title = 'Summary', icon = ':material/space_dashboard:', url_path = 'overview', default = True),
+            st.Page(comparison_page, title = 'Scores and intervals', icon = ':material/leaderboard:', url_path = 'comparison'),
+            st.Page(failure_page, title = 'Hard cases', icon = ':material/troubleshoot:', url_path = 'failures'),
             ],
-        'Demo': [st.Page(live_page, title = 'Try it live', icon = ':material/bolt:', url_path = 'live')],
+        'Live models': [st.Page(live_page, title = 'Classify a message', icon = ':material/bolt:', url_path = 'live')],
         },
     position = 'sidebar',
     )
@@ -534,7 +546,7 @@ with st.sidebar:
         for name, found in available_live_models(MODELS_DIR, RESULTS_DIR).items()
         )
     st.html(
-        '<div class="ms-side-label">Models in the live demo</div>' + model_rows
+        '<div class="ms-side-label">Loaded for live scoring</div>' + model_rows
         + '<br><div class="ms-side-note">The wisdom of the crowd vs. financial media. Research prototype, not investment advice.</div>'
         )
 

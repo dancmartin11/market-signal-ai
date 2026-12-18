@@ -46,7 +46,7 @@ The corpora are downloaded from their authors' repositories at a pinned commit a
 
 ## Dashboard
 
-A local Streamlit dashboard presents the results and lets you try the trained classifiers on any message. It has four pages, listed in a sidebar on the left: an overview, the model comparison with confidence intervals, where each model fails (news headlines, TSLA, mockery, negation and other hard messages), and a live demo in which every trained model scores an investor post and a news headline side by side and shows what drove its call.
+A local Streamlit dashboard presents the results and lets you try the trained classifiers on any message. Its four pages sit in a left sidebar: a summary of the findings, every model's scores with confidence intervals, the hard cases (news headlines, TSLA, mockery, negation and other difficult messages), and a live classifier in which every trained model scores an investor post and a news headline side by side and shows what drove its call.
 
 ```powershell
 python -m pip install -e ".[app]"
