@@ -98,3 +98,23 @@ References:
 - [Devlin et al., BERT](https://arxiv.org/abs/1810.04805)
 - [Hochreiter and Schmidhuber, Long Short-Term Memory](https://doi.org/10.1162/neco.1997.9.8.1735)
 - [ProsusAI/finbert model card](https://huggingface.co/ProsusAI/finbert)
+
+## D007. Show the results in a local Streamlit dashboard that reads saved outputs
+
+Status: Accepted, 2026-12-17.
+
+The presentation needs a demo, and the next phase needs a place where new signals can be inspected. A dashboard serves both if it stays a reader of the pipeline's outputs rather than a second pipeline. It reads `results/summary/*.csv` from `python -m market_signal.evaluation` and the models saved under `models/`, and it never trains or evaluates. Every number on screen is therefore the same number as in `docs/evaluation.md` and the deck.
+
+[Streamlit](https://docs.streamlit.io/) was chosen because the whole app is one Python script built on the same pandas tables the notebooks use, it reruns the script on each interaction so there is no front-end state to manage, and its charts are Vega-Lite through [Altair](https://altair-viz.github.io/), which supports the interval whiskers the comparison needs. Dash or a React front end would give more control at the cost of a second code base, which a one-person project with a day's deadline cannot carry.
+
+The page is `streamlit_app.py` at the repository root, with `.streamlit/config.toml` beside it. That is the layout Streamlit documents: the entrypoint named `streamlit_app.py` at the root, reusable logic in an importable package, and extra pages in `app_pages/` ([Streamlit, project setup](https://docs.streamlit.io/develop/concepts/design/project-setup)). Streamlit also reads `.streamlit/config.toml` from the folder it is started in, and Community Cloud always starts in the repository root ([Streamlit, Community Cloud file organization](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization)), so a root entrypoint keeps one run command and one config location wherever it is launched. The logic the page needs, loading models and scoring a message, lives in `market_signal.live` so it is tested like the rest of the package.
+
+Three limits follow from the data and licences. The dashboard runs locally only, because the fine-tuned models are not committed. It never displays corpus messages, since StockEmotions has no licence file (D004); the live demo shows only text the user types, and its examples were written for the demo. The TF-IDF model is refitted from its saved settings at start-up instead of loaded from a pickle, because a pickle ties the file to one scikit-learn version and loading one runs arbitrary code ([scikit-learn model persistence](https://scikit-learn.org/stable/model_persistence.html)).
+
+References:
+
+- [Streamlit documentation](https://docs.streamlit.io/)
+- [Streamlit, project setup](https://docs.streamlit.io/develop/concepts/design/project-setup)
+- [Streamlit, Community Cloud file organization](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization)
+- [Altair documentation](https://altair-viz.github.io/)
+- [scikit-learn model persistence](https://scikit-learn.org/stable/model_persistence.html)

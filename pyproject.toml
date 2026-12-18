@@ -32,9 +32,14 @@ notebook = [
 # Install PyTorch with CUDA first (see README); this extra then adds the rest of the deep learning stack
 deep = [
     "torch>=2.4",
-    "transformers>=4.46",
+    "transformers>=5.0",
     "accelerate>=1.0",
     "emoji>=2.12",
+]
+
+# The dashboard; its live demo also needs the deep extra for the transformers
+app = [
+    "streamlit>=1.68",
 ]
 
 [tool.setuptools.packages.find]

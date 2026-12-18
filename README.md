@@ -12,7 +12,20 @@ Every later comparison between sources depends on that. If the classifier only w
 
 ## Status
 
-The two corpora are audited and the classical baselines are measured. On 997 held-out Stocktwits messages, TF-IDF with logistic regression reaches 0.762 macro F1 against 0.357 for always answering bullish, and falls to 0.630 on news headlines it never saw. Keeping emoji as tokens was worth almost four points: in this corpus a rocket or a falling chart often says more than the words around it. The BiLSTM, DistilBERT and FinBERT comparison is written and tested and is the next run. Results are in [docs/evaluation.md](docs/evaluation.md), the data in [data/README.md](data/README.md), the reasoning behind each choice in [docs/decisions.md](docs/decisions.md) and the procedure in [docs/methodology.md](docs/methodology.md).
+The first release is complete: four classifiers compared against classical baselines on 997 held-out Stocktwits messages and 5,200 news headlines no model trained on.
+
+| Model | Investor posts (macro F1) | News headlines (macro F1) |
+| --- | --- | --- |
+| Always bullish | 0.357 | 0.352 |
+| TF-IDF + logistic regression | 0.762 | 0.630 |
+| BiLSTM | 0.750 | 0.588 |
+| FinBERT, no training | 0.585 | 0.876 |
+| DistilBERT, fine-tuned | 0.780 | 0.812 |
+| FinBERT, fine-tuned | **0.782** | **0.883** |
+
+On investor posts the fine-tuned transformers lead the baseline by about two points, but the 95% bootstrap interval of the difference includes zero, so the test set cannot separate them. On news they separate clearly: models that learned only from Stocktwits lose 13 to 16 points, while the pretrained transformers gain, and fine-tuned FinBERT reads both kinds of text best. FinBERT used as shipped calls 86% of investor posts neutral, a measure of how far community language is from the news it was trained on. Keeping emoji was worth almost four points for the baseline, and writing them as words removed every unknown token for the transformers.
+
+Results are in [docs/evaluation.md](docs/evaluation.md), the data in [data/README.md](data/README.md), the reasoning behind each choice in [docs/decisions.md](docs/decisions.md) and the procedure in [docs/methodology.md](docs/methodology.md). The next phase aggregates these predictions into daily sentiment signals per asset and tests them against market data.
 
 This is a research and decision-support prototype. Nothing in it is investment advice.
 
@@ -30,3 +43,14 @@ python -m pytest
 ```
 
 The corpora are downloaded from their authors' repositories at a pinned commit and verified by checksum. Message text is not redistributed in this repository.
+
+## Dashboard
+
+A local Streamlit dashboard presents the results and lets you try the trained classifiers on any message. It has four pages, listed in a sidebar on the left: an overview, the model comparison with confidence intervals, where each model fails (news headlines, TSLA, mockery, negation and other hard messages), and a live demo in which every trained model scores an investor post and a news headline side by side and shows what drove its call.
+
+```powershell
+python -m pip install -e ".[app]"
+streamlit run streamlit_app.py
+```
+
+It reads only what the pipeline has written, so run the steps above first; the live demo picks up each model as it is trained. It runs on `localhost`, never displays corpus messages, and stores nothing you type. Details are in [docs/dashboard.md](docs/dashboard.md).

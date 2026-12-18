@@ -1,5 +1,5 @@
 """
-Chart style and colour per label and model, shared by the notebooks.
+Chart style and colour per label and model, shared by the notebooks and the dashboard.
 """
 
 # Import libraries

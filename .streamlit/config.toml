@@ -1,0 +1,39 @@
+# Streamlit settings for the dashboard (streamlit_app.py). Streamlit reads this file from the
+# folder it is started in, so run the dashboard from the repository root.
+
+[browser]
+# Do not send usage statistics to Streamlit
+gatherUsageStats = false
+
+[server]
+# Only reachable from this computer; the dashboard is a local tool
+address = "localhost"
+
+# Fintech palette (docs/dashboard.md): navy and blue for trust, emerald and rose for bullish and
+# bearish, amber for emphasis, slate greys for secondary text. streamlit_app.py repeats these for charts.
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#EEF2F8"
+textColor = "#0F172A"
+borderColor = "#E2E8F0"
+linkColor = "#2563EB"
+greenColor = "#10B981"
+redColor = "#E5484D"
+yellowColor = "#F59E0B"
+blueColor = "#2563EB"
+grayColor = "#64748B"
+baseRadius = "12px"
+buttonRadius = "full"
+headingFontWeights = [700, 650, 600]
+metricValueFontWeight = 700
+showSidebarBorder = false
+chartCategoricalColors = ["#2563EB", "#F59E0B", "#10B981", "#E5484D", "#7C3AED", "#94A3B8"]
+
+[theme.sidebar]
+backgroundColor = "#0B1E3F"
+secondaryBackgroundColor = "#132B55"
+textColor = "#E6ECF5"
+primaryColor = "#60A5FA"
+borderColor = "#1E3A6B"
