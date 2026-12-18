@@ -67,5 +67,49 @@ On investor posts no model separates from the TF-IDF baseline: the paired interv
 | DistilBERT, fine-tuned | 67.0 M | 0.52 | 0.780 |
 | FinBERT, fine-tuned | 109.5 M | 1.08 | 0.782 |
 
-Inference time is measured over each test set in batches and includes tokenization on the GPU machine. On investor posts alone the transformers' cost buys a gain within the uncertainty; their advantage on news headlines is reported in section 3.
+Inference time covers the batched forward pass over the community test set, after tokenization. On investor posts alone the transformers' cost buys a gain within the uncertainty; their advantage on news headlines is reported in section 3.
+
+## 3. Transfer to news and error analysis
+
+From `python -m market_signal.evaluation` and notebook `04_transfer_and_errors.ipynb`, on the same predictions as section 2.
+
+### 3.1 From investor posts to news
+
+| Model | Community test | News transfer test | 95% interval (news) | Change | News difference from TF-IDF |
+| --- | --- | --- | --- | --- | --- |
+| Majority class | 0.357 | 0.352 | 0.346 to 0.358 | -0.005 | -0.278 |
+| TF-IDF + logistic regression | 0.762 | 0.630 | 0.617 to 0.643 | -0.131 | |
+| BiLSTM | 0.750 | 0.588 | 0.574 to 0.602 | -0.162 | -0.043 (-0.058 to -0.027) |
+| FinBERT, no training | 0.585 | 0.876 | 0.866 to 0.884 | +0.291 | +0.245 (0.230 to 0.260) |
+| DistilBERT, fine-tuned | 0.780 | 0.812 | 0.802 to 0.822 | +0.031 | +0.181 (0.166 to 0.197) |
+| FinBERT, fine-tuned | 0.782 | **0.883** | 0.874 to 0.891 | +0.101 | +0.252 (0.238 to 0.267) |
+
+This is where the models separate. The two that learned language only from Stocktwits lose 13 and 16 points on headlines, while both pretrained transformers score higher on news than on posts, and every paired interval against TF-IDF excludes zero. FinBERT as shipped calls 86% of community test posts neutral but only 22% of headlines; fine-tuning on Stocktwits adds 20 points on posts and keeps its news score (the two news intervals overlap). Headlines state their tone more plainly than posts and the positive/negative to bullish/bearish mapping is approximate, so the news scores measure transfer to formal language, not a harder task passed.
+
+### 3.2 TSLA and the other tickers
+
+| Model | Other tickers | TSLA |
+| --- | --- | --- |
+| TF-IDF + logistic regression | 0.780 | 0.736 |
+| BiLSTM | 0.760 | 0.735 |
+| DistilBERT, fine-tuned | 0.793 | 0.762 |
+| FinBERT, fine-tuned | 0.781 | **0.783** |
+
+No model's lead comes from TSLA. TSLA is harder for every model except fine-tuned FinBERT, and FinBERT's overall lead over TF-IDF comes almost entirely from TSLA: level on the other tickers, 4.7 points ahead on TSLA. TF-IDF's cashtag weights (section 1) help on tickers with a one-sided mood but not on TSLA, whose posts are split close to evenly.
+
+### 3.3 Hard kinds of message
+
+| Slice | Messages | TF-IDF | BiLSTM | DistilBERT | FinBERT | FinBERT, no training |
+| --- | --- | --- | --- | --- | --- | --- |
+| All messages | 997 | 0.762 | 0.750 | 0.780 | 0.782 | 0.585 |
+| Names the other camp | 193 | 0.788 | 0.788 | 0.829 | **0.860** | 0.534 |
+| Negation | 113 | 0.788 | 0.796 | 0.743 | 0.796 | 0.602 |
+| Question | 109 | **0.798** | 0.771 | 0.725 | 0.759 | 0.400 |
+| Short (8 words or fewer) | 194 | 0.755 | 0.703 | 0.775 | **0.791** | 0.569 |
+
+Slices are small and carry no intervals, so they suggest rather than show. The transformers read mockery of the other camp best, which a bag of words cannot separate from a plain mention. Negation and questions show no consistent gain from reading word order.
+
+### 3.4 Errors
+
+A sample of eight errors per set from fine-tuned FinBERT (notebook 04, section 5; the text is not committed). On posts, most errors carry a stance that the words do not state: holders complaining while staying bullish, laughter emoji used to mock either side, chart patterns named without a direction. Several labels look doubtful in isolation, which caps any text-only model. On news, six of eight are positive headlines read as bearish, often about whole markets rather than one company, mixed in tone, or using words such as "lower" and "pare losses" that are good news in a headline and bad news on Stocktwits.
 

@@ -40,6 +40,8 @@ Run on 2026-12-17 on an RTX 3060 Laptop GPU. Results are in [evaluation.md](eval
 
 The zero-shot reference passes the converted messages through FinBERT's own three-way head and predicts bullish when its positive score exceeds its negative score. The share of messages whose top output was neutral is reported with it.
 
-## 6. Comparison and error analysis (planned)
+## 6. Comparison and error analysis
+
+Run on 2026-12-17. Results are in [evaluation.md](evaluation.md), section 3.
 
 `python -m market_signal.evaluation` reads every model's saved predictions and writes, under `results/summary/`, the score of each model on each set with a 95% bootstrap interval, its difference from the TF-IDF baseline on the same 1,000 resamples, community test scores for TSLA and for the other tickers, and the drop from the community test to the news test. Notebook 04 adds scores for four kinds of message found by simple patterns (negation, naming the other camp, questions, eight words or fewer) and a sample of errors from the best model.
