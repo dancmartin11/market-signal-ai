@@ -26,9 +26,9 @@ Every model is scored by `market_signal.metrics` on the same sets. Macro F1 is t
 
 `python -m market_signal.baselines` fits a majority-class model and a TF-IDF plus logistic regression model on the training messages. The TF-IDF model is tuned over 16 settings on validation (tokenizer, n-gram range and regularization strength), with `min_df = 2` and sublinear term frequency throughout. The emoji-aware tokenizer lowercases the text and keeps words, cashtags and individual emoji as tokens. The best setting is refitted on training messages and scored once on the community test set and the news transfer test. Predictions for every set are saved under `results/baselines/` for later comparison. Results are in [evaluation.md](evaluation.md), section 1.
 
-## 5. Deep learning classifiers (planned)
+## 5. Deep learning classifiers
 
-The code below is written and tested; the runs on the GPU are pending. This section moves out of "planned" once they are done.
+Run on 2026-12-17 on an RTX 3060 Laptop GPU. Results are in [evaluation.md](evaluation.md), section 2.
 
 ### 5.1 BiLSTM
 
@@ -36,7 +36,7 @@ The code below is written and tested; the runs on the GPU are pending. This sect
 
 ### 5.2 Transformers
 
-`python -m market_signal.transformer` fine-tunes a Hugging Face checkpoint with the Trainer. Emoji are written as words first (D005). Messages are cut at 128 tokens and padded per batch. The checkpoint's output layer is replaced by a new two-class layer, and the whole network trains for three epochs in batches of 32 with weight decay 0.01, a linear warm-up over the first tenth of the steps and mixed precision on the GPU. Three learning rates are compared on validation and the best epoch of the best rate is kept (D006). The chosen model is saved under `models/` for the error analysis.
+`python -m market_signal.transformer` fine-tunes a Hugging Face checkpoint with the Trainer. Emoji are written as words first (D005). Messages are cut at 128 tokens and padded per batch. The checkpoint's output layer is replaced by a new two-class layer, and the whole network trains for three epochs in batches of 32 with weight decay 0.01, a linear warm-up over the first tenth of the steps and mixed precision on the GPU. Three learning rates are compared on validation and the best epoch of the best rate is kept (D006). The chosen model is saved under `models/` for the error analysis. Models are loaded with `use_kernels = False`, so the standard PyTorch layers are used and nothing is fetched from the Hugging Face Hub during training (D006).
 
 The zero-shot reference passes the converted messages through FinBERT's own three-way head and predicts bullish when its positive score exceeds its negative score. The share of messages whose top output was neutral is reported with it.
 

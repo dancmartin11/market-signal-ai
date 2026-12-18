@@ -8,7 +8,7 @@ Status: Accepted, 2026-12-17. The course deadline is Friday 18 December, morning
 
 The long-term question is whether community sentiment carries information about asset returns that financial news does not. Answering it needs three things that are not in hand: a licensed community archive with enough coverage per asset, a news corpus that overlaps it in time and tickers, and a walk-forward evaluation on market data. Any one of them could take longer than the course allows.
 
-The course asks for a deep learning model that completes an NLP task, presented with results rather than theory ([Projects.pdf], slides 4 and 5). Every later signal depends on a classifier that reads financial sentiment correctly in both kinds of text, so that classifier is both the academic deliverable and the first component of the research system.
+The course asks for a deep learning model that completes an NLP task, presented with results rather than theory (Projects.pdf, slides 4 and 5). Every later signal depends on a classifier that reads financial sentiment correctly in both kinds of text, so that classifier is both the academic deliverable and the first component of the research system.
 
 The first release will compare a classical baseline (TF-IDF with logistic regression) against at least one trained deep learning classifier on held-out community text, and on held-out news text if a compatible corpus is adopted. It will not claim anything about returns, forecasts or portfolios. Those stay listed as untested until the research corpora are audited.
 
@@ -18,7 +18,7 @@ We will know this was the right call if the classifier comparison is complete, r
 
 Status: Accepted, 2026-12-17.
 
-The project follows the structure of the AssetIQ repository: an importable package under `src/`, metadata in `pyproject.toml`, numbered notebooks that call the package, and running records in `docs/` (decisions, methodology, evaluation, concepts and a changelog). The src layout means tests run against the installed package rather than whatever happens to sit in the working directory, which catches a missing dependency or a module left out of the build ([PyPA, src layout vs flat layout]).
+The project follows the structure of the AssetIQ repository: an importable package under `src/`, metadata in `pyproject.toml`, numbered notebooks that call the package, and running records in `docs/` (decisions, methodology, evaluation, concepts and a changelog). The src layout means tests run against the installed package rather than whatever happens to sit in the working directory, which catches a missing dependency or a module left out of the build ([PyPA, src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)).
 
 Python 3.12 matches the environment AssetIQ was verified in (Python 3.12.10, PyTorch 2.11 with CUDA 12.8 on the same laptop). Runtime dependencies start empty and are added in the batch that first needs them, each with a lower bound.
 
@@ -26,7 +26,7 @@ Deep learning uses PyTorch and Hugging Face Transformers. The course labs for LS
 
 References:
 
-- [Projects.pdf] AIGC 5501 Midterm and Final Project instructions, Humber Polytechnic.
+- Projects.pdf: AIGC 5501 Midterm and Final Project instructions, Humber Polytechnic.
 - [PyPA, src layout vs flat layout](https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/)
 - [PEP 621, Storing project metadata in pyproject.toml](https://peps.python.org/pep-0621/)
 
@@ -34,7 +34,7 @@ References:
 
 Status: Accepted, 2026-12-17.
 
-AssetIQ writes keyword arguments as `parents = True`. PEP 8 recommends `parents=True` and its checkers flag the spaced form as E251 ([PEP 8, Other recommendations]). We keep the AssetIQ style so both portfolio projects read the same way.
+AssetIQ writes keyword arguments as `parents = True`. PEP 8 recommends `parents=True` and its checkers flag the spaced form as E251 ([PEP 8, Other recommendations](https://peps.python.org/pep-0008/#other-recommendations)). We keep the AssetIQ style so both portfolio projects read the same way.
 
 The choice changes nothing at run time; Python parses both forms identically. Its only cost is tooling: an auto-formatter such as Black or `ruff format` would rewrite every call back to PEP 8. We therefore do not run an auto-formatter, and the lint configuration in `pyproject.toml` turns off E251 and E252 so the remaining checks stay useful. Annotated defaults (`timeout: int = 30`) are spaced in both styles.
 
@@ -65,9 +65,9 @@ References:
 
 Status: Accepted, 2026-12-17.
 
-The audit found emoji in 99.6% of the messages, and the baseline showed that keeping them is worth almost four points of macro F1 (D004, evaluation section 1). Pretrained transformers cannot use them as they are. DistilBERT and FinBERT read text through the WordPiece vocabulary of BERT, built from English books and Wikipedia ([Devlin et al.]), which holds almost no emoji. An emoji outside the vocabulary becomes `[UNK]`, so a rocket and a falling chart look identical to the model.
+The audit found emoji in 99.6% of the messages, and the baseline showed that keeping them is worth almost four points of macro F1 (D004, evaluation section 1). Pretrained transformers cannot use them as they are. DistilBERT and FinBERT read text through the WordPiece vocabulary of BERT, built from English books and Wikipedia ([Devlin et al.](https://arxiv.org/abs/1810.04805)), which holds almost no emoji. An emoji outside the vocabulary becomes `[UNK]`, so a rocket and a falling chart look identical to the model.
 
-We considered three options. Adding each emoji to the vocabulary as a new token would start it from a random embedding that 8,000 messages may not be enough to train. Dropping emoji would throw away the strongest cues in the corpus. Writing each emoji as its English name, so that 🚀 becomes "rocket" and 📉 becomes "chart decreasing", hands the model words it already understands. We chose the third, using the `emoji` package's names. The StockEmotions authors made the same choice in their own processed text ([Lee et al.]).
+We considered three options. Adding each emoji to the vocabulary as a new token would start it from a random embedding that 8,000 messages may not be enough to train. Dropping emoji would throw away the strongest cues in the corpus. Writing each emoji as its English name, so that 🚀 becomes "rocket" and 📉 becomes "chart decreasing", hands the model words it already understands. We chose the third, using the `emoji` package's names. The StockEmotions authors made the same choice in their own processed text ([Lee et al.](https://arxiv.org/abs/2301.09279)).
 
 The BiLSTM and TF-IDF models learn their own vocabularies from the training messages, so for them an emoji is just another token and stays as a symbol. Notebook 03 checks the decision by counting the messages that contain `[UNK]` with and without the conversion.
 
@@ -81,11 +81,13 @@ References:
 
 Status: Accepted, 2026-12-17.
 
-The course asks for deep learning models; the research question asks what each kind of model brings. Three models answer that with one change at a time. A BiLSTM trained from scratch reads word order but knows nothing beforehand. DistilBERT adds pretraining on general English ([Sanh et al.]) and is the checkpoint used in the course's fine-tuning notebooks. FinBERT adds pretraining on financial news and fine-tuning on Financial PhraseBank ([Araci]). FinBERT is also scored as shipped, with no training, to measure what an off-the-shelf financial sentiment model gets right about investor stance.
+The course asks for deep learning models; the research question asks what each kind of model brings. Three models answer that with one change at a time. A BiLSTM trained from scratch reads word order but knows nothing beforehand. DistilBERT adds pretraining on general English ([Sanh et al.](https://arxiv.org/abs/1910.01108)) and is the checkpoint used in the course's fine-tuning notebooks. FinBERT adds pretraining on financial news and fine-tuning on Financial PhraseBank ([Araci](https://arxiv.org/abs/1908.10063)). FinBERT is also scored as shipped, with no training, to measure what an off-the-shelf financial sentiment model gets right about investor stance.
 
-Each model gets a small grid chosen on validation: hidden size and dropout for the BiLSTM, learning rate (2e-5, 3e-5, 5e-5, the range recommended for BERT fine-tuning by [Devlin et al.]) for the transformers. Within each run the epoch with the best validation macro F1 is kept. The grids are deliberately small. With a day for the whole project and one GPU, a wide search would have cost more time than it was likely to gain, and it would have tuned the models more heavily than the baseline.
+Each model gets a small grid chosen on validation: hidden size and dropout for the BiLSTM, learning rate (2e-5, 3e-5, 5e-5, the range recommended for BERT fine-tuning by [Devlin et al.](https://arxiv.org/abs/1810.04805)) for the transformers. Within each run the epoch with the best validation macro F1 is kept. The grids are deliberately small. With a day for the whole project and one GPU, a wide search would have cost more time than it was likely to gain, and it would have tuned the models more heavily than the baseline.
 
 All models train with seed 0 on the same 8,000 messages. Results are compared with a paired bootstrap on the test messages (methodology section 3), which covers uncertainty from the choice of test messages but not from training randomness; repeating each run with several seeds is left for the research phase.
+
+Transformers 5 replaces some layers with compiled "hub kernels" that it looks up on the Hugging Face Hub each time a model switches between training and evaluation. On the first FinBERT run this exhausted the Hub's anonymous rate limit (HTTP 429) and stopped training. The kernels are also fetched at run time without a pinned version, which works against reproducibility, so every model is loaded with `use_kernels = False` and the standard PyTorch layers are used ([Transformers, kernels](https://huggingface.co/docs/transformers/en/kernel_doc/overview)). The DistilBERT run finished before this change; its numbers are kept, since kernels are faster implementations of the same layers rather than different models.
 
 Two licences constrain later use. FinBERT's weights are CC BY-NC-SA 4.0 and Financial PhraseBank is CC BY-NC-SA 3.0, so a commercial product would need a different checkpoint. DistilBERT is Apache 2.0.
 
